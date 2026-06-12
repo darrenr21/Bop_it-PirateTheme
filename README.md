@@ -1,7 +1,7 @@
 # Embedded Bop-It Game
 
 ECE 1895 Junior Design — University of Pittsburgh
-**Author:** Darren Ravichandra
+**Author:** Darren Ravichandra, Nadin Kajan, Aditya Patel
 
 ---
 
