@@ -14,11 +14,11 @@ enum PlayerAction {
 };
 
 enum GameState {
-  STATE_IDLE,         // waiting for game to start
-  STATE_NEW_ROUND,    // pick command + play audio
-  STATE_WAIT_INPUT,   // wait for user action or timeout
-  STATE_FEEDBACK,     // play correct/wrong audio, update score
-  STATE_GAME_OVER     // play lose/win audio, wait for restart
+  STATE_IDLE, // waiting for game to start
+  STATE_NEW_ROUND, // pick command + play audio
+  STATE_WAIT_INPUT, // wait for user action or timeout
+  STATE_FEEDBACK,// play correct/wrong audio, update score
+  STATE_GAME_OVER // play lose/win audio, wait for restart
 };
 
 // ----- Pins -----
@@ -48,7 +48,7 @@ const int backgroundAudio = 6; //0006.mp3
 const int winAudio = 7;
 const int loseAudio = 8;
 
-// ----- Globals -----
+//Globals
 int potBaseline = 0;
 bool potTurnRegistered = false;
 const int potThreshold = 50;
@@ -71,7 +71,7 @@ const unsigned long BASE_TIME = 4500; // early rounds
 const unsigned long MIN_TIME = 1300; // very hard rounds
 const uint8_t MAX_SCORE_FOR_CURVE = 40; // where difficulty caps out
 
-// ----- User Input Detection -----
+//User Input Detection
 bool buttonPush(){
   static bool lastState = HIGH; 
   bool current = digitalRead(btn);
@@ -112,7 +112,7 @@ bool potTurn(){
   return (delta >= potThreshold);
 }
 
-// ----- Helpers -----
+//Helpers
 void resetPotentiometer(){
   potBaseline = analogRead(pot); // getting starting position
   potTurnRegistered = false; // reset per round
@@ -199,7 +199,7 @@ void countdown(){
   delay(200);
 }
 
-// ----- State Handlers -----
+//State Handlers
 void handleIdleState(unsigned long now, PlayerAction action){
   if (action != ACTION_NONE){
     score = 0;
@@ -225,7 +225,7 @@ void handleNewRoundState(unsigned long now){
   audioPauseBackground();
   audioPlayCommand(expectedAction);
 
-  // setting timing / difficulty
+  // setting timing/difficulty
   unsigned long window = getTimeWindow(score);
   commandIssuedAtMs = now;
   commandDeadlineMs = now + window;
@@ -268,18 +268,18 @@ void handleFeedbackState(unsigned long now){
     score++;
     if (score > 99) score = 99;
 
-    // --- WIN CONDITION: reached 99 ---
+    //WIN CONDITION: reached 99
     if (score == 99) {
-      showScore(score);   // show 99
+      showScore(score);// show 99
 
       // Play win audio
       audioPlayWin();
 
       // Flash 99 a few times (blocking is fine here, it's a one-time event)
-      for (int i = 0; i < 6; i++) {   // 6 flashes -> about ~2.4s
+      for (int i = 0; i < 6; i++) { // 6 flashes -> about 2.4s
         showScore(99);
         delay(200);
-        showScore(0);      // or showScore(score) with different pattern if you prefer
+        showScore(0);
         delay(200);
       }
 
@@ -291,7 +291,7 @@ void handleFeedbackState(unsigned long now){
       return;
     }
 
-    // --- NORMAL CORRECT CASE (score < 99) ---
+    //NORMAL CORRECT CASE (score < 99)
     showScore(score);
 
     audioPlayCorrect();
@@ -318,7 +318,7 @@ void handleGameOverState(unsigned long now, PlayerAction action){
   }
 }
 
-// ----- Audio Functions -----
+//Audio Functions
 void audioPlayBackgroundLoop(){
   dfplayer.stop();
   delay(100);
@@ -379,7 +379,7 @@ void audioInit(){
   mp3Serial.begin(9600);
   delay(500); // giving DFPlayer time to boot
 
-  // flash 67 if there's an error (haha funny number)
+  // flash 67 if there's an error (just for fun)
   if (!dfplayer.begin(mp3Serial)){
     while (true){
       digitalWrite(decoder1A, LOW);
@@ -439,7 +439,7 @@ void setup() {
   randomSeed(analogRead(pot));
 }
 
-void loop() { /* nothing — stays showing "3" */ 
+void loop() { /* nothing, stays showing "3" */ 
   unsigned long now = millis();
   
 
